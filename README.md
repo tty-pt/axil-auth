@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="logo.png" alt="axil-auth logo" width="220" />
+  <img src="assets/logo.png" alt="axil-auth logo" width="220" />
 </p>
 
 # axil-auth
@@ -65,6 +65,10 @@ curl -s -X POST http://localhost:8080/auth/logout -b cookies.txt
 | `AXIL_AUTH_GROUP` | `www` | POSIX Group name assigned to newly created users |
 | `AXIL_AUTH_DB` | `NULL` | Optional path to persistent corm session database |
 | `AXIL_AUTH_SHELL` | `/bin/false` | Default login shell for newly registered accounts |
+| `AUTH_SENDMAIL` | `/bin/femail` / `/usr/sbin/sendmail` | Sendmail-compatible binary for registration confirmation emails (supports chrooted `femail`) |
+| `AUTH_MAIL_FROM` | *(config default)* | `From:` address for outgoing confirmation emails |
+| `AUTH_MAIL_REQUIRED` | `0` | Require successful mail delivery before completing registration |
+| `AUTH_SKIP_CONFIRM` | `0` | Skip email confirmation step (e.g. local dev/testing) |
 
 *When running multiple Axil instances simultaneously on the same host (e.g. `:8080` and `:4242`), cookies automatically scope to `QSESSION_<port>` to prevent session collisions.*
 
@@ -92,14 +96,24 @@ Compile and link:
 cc my_module.c $(pkg-config --cflags --libs axil-auth) -o my_module
 ```
 
+### Privilege Separation & Signed TTY Tickets (POSIX)
+When hosted inside a privilege-separated `axil -u USER` instance, `axil-auth` forks a jailed credential worker (`auth_privsep_start_with_key()`, `auth_privsep_stop()`, `auth_privsep_register()`, `auth_privsep_confirm()`) before `setuid()` drops privileges and mints HMAC-signed terminal tickets (`auth_get_tty_ticket()`, `auth_ticket_verify()`) for `axil-tty`.
+
 ---
 
 ## 5. Installation & Build
 
 ### Prebuilt Packages
-Prebuilt packages are distributed on tty.pt for Linux (APT / Alpine / Arch / Fedora-RHEL), macOS (Homebrew), Windows (winget / MSYS2), and OpenBSD. Follow the [installation instructions](https://github.com/tty-pt/ci/blob/main/docs/install.md) and use **axil-auth** as the package name.
+Prebuilt packages are distributed on tty.pt across all 9 platforms: Linux (APT / Alpine / Arch / Fedora-RHEL), macOS (Homebrew), Windows (winget / Scoop / MSYS2, using OpenSSL PBKDF2 + `RAND_bytes`), OpenBSD, and mobile static sysroots for Android (`https://tty.pt/android/` — `arm64-v8a`, `x86_64`) and iOS (`https://tty.pt/ios/` — `libaxil-auth.xcframework` + SwiftPM). Follow the [installation instructions](https://github.com/tty-pt/ci/blob/main/docs/install.md) and use **axil-auth** as the package name.
+
+### NPM Package (`@tty-pt/axil-auth`)
+```sh
+npm config set @tty-pt:registry https://tty.pt/npm/
+npm install @tty-pt/axil-auth
+```
 
 ### Build from Source
+Builds use shared `libstele` rules (`include ttypt/include.mk`):
 ```sh
 make                  # builds lib/libaxil-auth.so
 make test             # run unit and authentication test suite

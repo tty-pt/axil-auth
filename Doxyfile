@@ -1,2 +1,2 @@
 PROJECT_NAME           = "axil-auth"
-@INCLUDE = ../mk/Doxyfile
+@INCLUDE = ../libstele/mk/Doxyfile

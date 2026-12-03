@@ -65,4 +65,11 @@ XY_DECL(int, auth_group_get_members, const char *, grp_name, char *, out, size_t
 
 XY_DECL(int, auth_www_gid, void);
 
+/** @brief Retrieve the signed TTY ticket for the authenticated user on fd.
+ *
+ * Non-zero (1) on success (writes NUL-terminated ticket into out), 0 on
+ * failure or absent module.
+ */
+XY_DECL(int, auth_get_tty_ticket, int, fd, char *, out, size_t, len);
+
 #endif /* AXIL_AUTH_H */

@@ -1,1 +1,1 @@
-CFLAGS-libaxil-auth-o := -fPIC
+CFLAGS-libaxil-auth-o += ${CFLAGS-LIB}
