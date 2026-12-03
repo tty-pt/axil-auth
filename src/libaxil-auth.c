@@ -362,7 +362,9 @@ passwd_path(char *buf, size_t len)
 	snprintf(buf, len, "%s/passwd", auth_config.etc_dir);
 }
 
-/* UID allocation */
+/* UID allocation — keep web-registered accounts above host service UIDs
+ * (e.g. host CI/service accounts in 1000..9999) so chroot pwd.db never aliases them. */
+#define AUTH_UID_MIN 10000
 
 static int
 next_uid(void)
@@ -370,9 +372,9 @@ next_uid(void)
 	char path[512];
 	passwd_path(path, sizeof(path));
 	FILE *f = fopen(path, "r");
-	int max_uid = 999;
+	int max_uid = AUTH_UID_MIN - 1;
 	if (!f)
-		return 1000;
+		return AUTH_UID_MIN;
 	char line[512];
 	while (fgets(line, sizeof(line), f)) {
 		char *p = line;
@@ -2352,8 +2354,8 @@ auth_priv_handle_register(const unsigned char key[32],
 	}
 
 	int uid = next_uid();
-	if (uid < 1000)
-		uid = 1000;
+	if (uid < AUTH_UID_MIN)
+		uid = AUTH_UID_MIN;
 
 	strncpy(user.hash, hash, sizeof(user.hash) - 1);
 	user.uid = uid;
