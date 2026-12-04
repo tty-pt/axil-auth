@@ -1,3 +1,9 @@
+## [1.4.1] - 2026-12-04
+
+### Fixed
+- **Minimum Allocated UID Floor (`src/libaxil-auth.c`)**:
+  - Raised `AUTH_UID_MIN` to `10000` to avoid aliasing host service UIDs (`10e9f29`).
+
 ## [1.4.0] - 2026-12-02
 
 ### Added
